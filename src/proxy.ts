@@ -15,24 +15,36 @@ function resolveJwtSecret(): Uint8Array {
 
 const SECRET = resolveJwtSecret();
 
-const PUBLIC_PATHS = [
-  "/",
-  "/login",
-  "/register",
-  "/otp",
-  "/forgot-password",
-  "/reset-password",
-  "/about",
-  "/our-services",
-  "/contact",
-  "/faq",
-  "/privacy",
-  "/terms",
-  "/onboarding",
+// Paths that require a login. Everything else — marketing pages, blog,
+// /sitemap.xml, /robots.txt, auth pages — is public and crawlable, so new
+// public routes (and SEO files) can never be walled off by accident again.
+// Keep in sync with the route groups under src/app/ and robots.ts.
+const PROTECTED_PREFIXES = [
+  "/admin",
+  "/worker",
+  "/support",
+  "/builder-preview",
+  // Auth-walled customer app (see robots.ts):
+  "/home",
+  "/booking",
+  "/checkout",
+  "/orders",
+  "/profile",
+  "/review",
+  "/saved",
+  "/search",
+  "/notifications",
+  "/services",
 ];
 
 // Roles that may enter /admin/. Page-level permissions are checked in the layout and API routes.
 const ADMIN_PANEL_ROLES = ["ADMIN", "SUPER_ADMIN", "EDITOR"];
+
+function isProtectedPath(pathname: string) {
+  return PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
@@ -48,17 +60,16 @@ export async function proxy(request: NextRequest) {
 
   const token = request.cookies.get("repairkl_token")?.value;
 
-  const isPublicPath = PUBLIC_PATHS.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`),
-  );
-
   // Skip auth check for API routes and static files
   if (pathname.startsWith("/api/") || pathname.startsWith("/_next/")) {
     return NextResponse.next();
   }
 
-  // No token → redirect to login (except public paths)
-  if (!token && !isPublicPath) {
+  const protectedPath = isProtectedPath(pathname);
+
+  // No token → redirect to login (only on protected paths; public pages,
+  // sitemap.xml and robots.txt stay open to visitors and crawlers)
+  if (!token && protectedPath) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("from", pathname);
     return NextResponse.redirect(loginUrl);
@@ -82,7 +93,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Protected path with token — verify role access
-  if (token && !isPublicPath) {
+  if (token && protectedPath) {
     try {
       const { payload } = await jwtVerify(token, SECRET);
       const role = (payload as { role: string }).role;
