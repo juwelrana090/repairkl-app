@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 export const POSTS_PER_PAGE = 9;
 
 // Public reads only ever see published posts whose date has arrived (scheduled posts stay hidden).
-function publishedWhere(extra: Prisma.PostWhereInput = {}): Prisma.PostWhereInput {
+// Exported so the sitemap enforces the same rule by import, not by convention.
+export function publishedWhere(extra: Prisma.PostWhereInput = {}): Prisma.PostWhereInput {
   return {
     status: "PUBLISHED",
     publishedAt: { lte: new Date() },

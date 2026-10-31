@@ -79,3 +79,32 @@ At flip, the merged page replaces both current detail pages:
 marketing pages breaks the customer flow; re-homing the app onto marketing
 URLs is a bigger change than the DB flip and misaligned with Steps 15–18
 ("All Pages Dynamic").
+
+## Sitemap architecture — decision record (2026-11-01 audit)
+
+**Decision: single `/sitemap.xml`, no sitemap index.** 15 URLs live
+(7 static + 5 `/our-services/*` + `/blog` + 2 posts) — a sitemap index or
+per-type child sitemaps would be imitation of large sites, not engineering.
+Revisit only if a content type approaches thousands of URLs.
+
+- Pipeline: `src/app/sitemap.ts` (`revalidate = 3600`) →
+  `src/lib/seo/sitemapSource.ts` (`loadSitemapSources` = the only DB I/O,
+  `buildSitemap` = pure assembly).
+- Post visibility rule (`status: PUBLISHED` + `publishedAt <= now`) is shared
+  with public blog pages by importing `publishedWhere()` from
+  `src/lib/posts/publicPosts.ts` — drafts/scheduled posts cannot drift into
+  the sitemap.
+- Pure, exported for tests: `buildStaticEntries()`, `indexableCanonicals()`,
+  `buildSitemap(sources)`.
+- `changefreq`/`priority` kept (pre-existing metadata; Google ignores them,
+  other consumers don't require removal). `lastmod` only where a real DB
+  `updatedAt` exists — static routes carry none.
+- Blog category/tag pages exist, are canonical+indexable, but are **not**
+  listed (2 posts total → 1-post pages = thin content). Re-list when the blog
+  grows. `db.pages` stays empty until the Step 15+ public CMS page route
+  exists — never emit URLs with no public route.
+- Robots↔sitemap invariant enforced by test: `indexableCanonicals()` must
+  equal the robots Allow list; no sitemap URL may match a Disallow prefix.
+- Tests: `npm run test:sitemap` (`scripts/sitemap.test.ts`, 19 tests, no DB
+  needed — env pinned in a setup test, PrismaClient gets a placeholder
+  `DATABASE_URL`, no query ever runs).

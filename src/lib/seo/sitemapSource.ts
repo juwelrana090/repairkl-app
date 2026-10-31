@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { publishedWhere } from "@/lib/posts/publicPosts";
 import { SERVICES } from "@/lib/serviceContent";
 import { PAGE_META } from "./pageMeta";
 import { SITE_URL } from "./site";
@@ -34,7 +35,7 @@ const STATIC_ROUTES: {
 ];
 
 /** Canonicals whose PAGE_META is noIndex must never enter the sitemap. */
-function indexableCanonicals(): Set<string> {
+export function indexableCanonicals(): Set<string> {
   return new Set(
     Object.values(PAGE_META)
       .filter((meta) => !meta.noIndex && meta.canonical)
@@ -51,15 +52,18 @@ function indexableCanonicals(): Set<string> {
  */
 const building = process.env.NEXT_PHASE === "phase-production-build";
 
-export async function loadSitemapSources(): Promise<SitemapSources> {
+/** The 7 indexable static routes as sitemap entries (no lastmod — no real dates exist). */
+export function buildStaticEntries(): MetadataRoute.Sitemap {
   const indexable = indexableCanonicals();
-  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter((r) =>
-    indexable.has(r.path),
-  ).map((r) => ({
+  return STATIC_ROUTES.filter((r) => indexable.has(r.path)).map((r) => ({
     url: r.path === "/" ? SITE_URL : `${SITE_URL}${r.path}`,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
+}
+
+export async function loadSitemapSources(): Promise<SitemapSources> {
+  const staticEntries = buildStaticEntries();
 
   let services: SitemapSources["db"]["services"] = [];
   try {
@@ -76,10 +80,11 @@ export async function loadSitemapSources(): Promise<SitemapSources> {
 
   let blog: SitemapSources["db"]["blog"] = [];
   try {
-    // Same visibility rule as the public blog pages (publishedWhere in
-    // lib/posts/publicPosts.ts): scheduled and draft posts never enter the sitemap.
+    // The exact where-clause the public blog pages use (publishedWhere in
+    // lib/posts/publicPosts.ts): drafts and future-dated (scheduled) posts
+    // never enter the sitemap — enforced by sharing the same function.
     blog = await prisma.post.findMany({
-      where: { status: "PUBLISHED", publishedAt: { lte: new Date() } },
+      where: publishedWhere(),
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
     });
