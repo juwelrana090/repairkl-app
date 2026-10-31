@@ -42,6 +42,15 @@ function indexableCanonicals(): Set<string> {
   );
 }
 
+/**
+ * During `next build` a DB that is not reachable must not fail the build
+ * (the sitemap ships without DB rows). At request time the opposite is true:
+ * silently serving an incomplete sitemap makes crawlers treat the missing
+ * URLs as deleted, so the error propagates instead (Next serves the last
+ * good ISR render and logs the failure).
+ */
+const building = process.env.NEXT_PHASE === "phase-production-build";
+
 export async function loadSitemapSources(): Promise<SitemapSources> {
   const indexable = indexableCanonicals();
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter((r) =>
@@ -59,9 +68,10 @@ export async function loadSitemapSources(): Promise<SitemapSources> {
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
     });
-  } catch {
+  } catch (error) {
     // DB not reachable at build time — the sitemap still ships without
     // real lastmod dates for service pages.
+    if (!building) throw error;
   }
 
   let blog: SitemapSources["db"]["blog"] = [];
@@ -73,8 +83,10 @@ export async function loadSitemapSources(): Promise<SitemapSources> {
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
     });
-  } catch {
-    // DB unreachable — the blog index still ships, posts are omitted.
+  } catch (error) {
+    // DB unreachable at build time — the blog index still ships, posts are
+    // omitted. At request time the error propagates (see `building`).
+    if (!building) throw error;
   }
 
   return { static: staticEntries, db: { services, pages: [], blog } };

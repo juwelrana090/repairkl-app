@@ -5,7 +5,7 @@ import { QueryProvider } from "@/lib/query/QueryProvider";
 import { Toaster } from "@/components/ui/Toaster";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import AnalyticsRouteTracker from "@/components/analytics/AnalyticsRouteTracker";
-import { GSC_VERIFICATION, TWITTER_HANDLE } from "@/lib/seo/site";
+import { GSC_VERIFICATION, SITE_URL, TWITTER_HANDLE } from "@/lib/seo/site";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -34,9 +34,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "RepairKL" }],
   creator: "RepairKL",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "https://repairkl.com",
-  ),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_MY",

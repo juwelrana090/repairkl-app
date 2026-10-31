@@ -1,7 +1,31 @@
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_APP_URL ?? "https://repairkl.com";
+const DEFAULT_SITE_URL = "https://repairkl.com";
+
+/**
+ * NEXT_PUBLIC_* values are inlined at build time, so a dev-machine .env
+ * (http://localhost:3000) would otherwise bake localhost URLs into the
+ * production sitemap.xml, robots.txt, canonicals and JSON-LD — Google Search
+ * Console then rejects the sitemap because every URL is on the wrong host.
+ * In a production build a missing or localhost value therefore falls back to
+ * the real domain; set NEXT_PUBLIC_APP_URL=https://repairkl.com on the deploy
+ * host to override.
+ */
+function resolveSiteUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
+  const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(
+    configured,
+  );
+  if (
+    !configured ||
+    (isLocalhost && process.env.NODE_ENV === "production")
+  ) {
+    return DEFAULT_SITE_URL;
+  }
+  return configured;
+}
+
+export const SITE_URL = resolveSiteUrl();
 
 // ── Env-gated integrations (SEO plan Steps 10–13) ───────────────────────────
 // Every feature behind these stays dormant — no markup, no script, no link —
