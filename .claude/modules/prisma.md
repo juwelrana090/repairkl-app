@@ -33,3 +33,7 @@ export const prisma = getPrismaClient();
 - worker@shifty.com / password123 (WORKER)
 - support@shifty.com / password123 (SUPPORT)
 - 8 categories, 6 services with packages, 2 promo codes (FIRST40, SHIFTY15)
+
+## Invoices
+- `Invoice` (`invoices`): `seq` autoincrement gives INVxxxxx; `token` is the public-link secret
+- `InvoiceItem` (`invoice_items`): cascades with its invoice

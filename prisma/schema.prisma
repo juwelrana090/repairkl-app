@@ -711,3 +711,43 @@ model PostTag {
   @@index([tagId])
   @@map("post_tags")
 }
+
+// ─── Manual invoices ────────────────────────────────────────────────────────
+
+/// Admin-issued invoice. Company details are NOT stored here: they are read
+/// live from SiteSetting when the invoice is rendered. `seq` gives the printed
+/// number (INV00001); `token` is the unguessable key of the public link.
+model Invoice {
+  id              String   @id @default(cuid()) @db.VarChar(36)
+  seq             Int      @unique @default(autoincrement())
+  token           String   @unique @db.VarChar(64)
+  customerName    String   @db.VarChar(191)
+  customerPhone   String?  @db.VarChar(40)
+  customerAddress String?  @db.VarChar(500)
+  issueDate       DateTime @db.Date
+  dueDate         DateTime @db.Date
+  paidAmount      Decimal  @default(0) @db.Decimal(10, 2)
+  notes           String?  @db.Text
+  createdById     String?  @db.VarChar(36) // User.id, no relation — keeps invoices if a user is removed
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  items           InvoiceItem[]
+
+  @@index([createdAt])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid()) @db.VarChar(36)
+  invoiceId   String  @db.VarChar(36)
+  title       String  @db.VarChar(191)
+  description String? @db.VarChar(500)
+  quantity    Decimal @db.Decimal(10, 2)
+  unitPrice   Decimal @db.Decimal(10, 2)
+  sortOrder   Int     @default(0)
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}

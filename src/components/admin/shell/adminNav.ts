@@ -5,6 +5,8 @@ export type AdminNavItem = {
   label: string;
   icon: string;
   children?: AdminNavItem[];
+  // Hidden from EDITOR (money documents are ADMIN / SUPER_ADMIN only).
+  adminOnly?: boolean;
 };
 
 export const ADMIN_NAV: AdminNavItem[] = [
@@ -34,6 +36,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   },
   { href: "/admin/pages", label: "Pages", icon: "layout" },
   { href: "/admin/bookings", label: "Bookings", icon: "calendar" },
+  { href: "/admin/invoices", label: "Invoices", icon: "clipboard", adminOnly: true },
   { href: "/admin/promotions", label: "Promotions", icon: "gift" },
   { href: "/admin/reports", label: "Reports", icon: "trendingUp" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },

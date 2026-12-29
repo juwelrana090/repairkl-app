@@ -140,12 +140,19 @@ export const PAGE_META: Record<string, MetaInput> = {
   "admin.posts-new": { title: "New Post", noIndex: true },
   "admin.posts-edit": { title: "Edit Post", noIndex: true },
   "admin.pages": { title: "Pages", noIndex: true },
+  "admin.invoices": { title: "Invoices", noIndex: true },
+  "admin.invoices-new": { title: "New Invoice", noIndex: true },
+  "admin.invoices-view": { title: "Invoice", noIndex: true },
+  "admin.invoices-edit": { title: "Edit Invoice", noIndex: true },
   "admin.promotions": { title: "Promotions", noIndex: true },
   "admin.reports": { title: "Reports", noIndex: true },
   "admin.seo": { title: "SEO Manager", noIndex: true },
   "admin.seo-edit": { title: "Edit SEO", noIndex: true },
   "admin.media": { title: "Media Library", noIndex: true },
   "admin.settings": { title: "Settings", noIndex: true },
+
+  // ── Shared invoice link (public but secret — never indexed) ──────────────
+  invoice: { noIndex: true, inheritOgImage: true },
 
   // ── Worker panel (noindex) ───────────────────────────────────────────────
   worker: { noIndex: true },

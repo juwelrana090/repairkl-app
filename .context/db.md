@@ -36,5 +36,6 @@ DATABASE_URL="mysql://root:password@localhost:3306/repairkl_db"
 
 ## Migration History
 
+- [2026-12-29] Manual invoices: new tables `invoices`, `invoice_items` in schema.prisma (no existing table changed). PENDING on the live DB — needs owner approval before applying.
 - [2025-06-06] Rebrand to RepairKL + service categories replaced
 - [2025-06-05] Initial setup with MySQL

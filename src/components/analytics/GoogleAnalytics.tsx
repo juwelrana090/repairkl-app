@@ -1,4 +1,7 @@
+"use client";
+
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { GA_ID } from "@/lib/analytics/gtag";
 
 /**
@@ -6,8 +9,11 @@ import { GA_ID } from "@/lib/analytics/gtag";
  * NEXT_PUBLIC_GA_ID is set AND this is a production build — dev traffic
  * never reaches GA. Consent Mode v2 defaults to DENIED, so no cookies are
  * stored until grantAnalyticsConsent() is called (cookie banner, later).
+ * Also renders nothing on shared invoice links: their URL is a secret key.
  */
 export default function GoogleAnalytics() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/invoice/")) return null;
   if (process.env.NODE_ENV !== "production" || !GA_ID) return null;
 
   return (

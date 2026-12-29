@@ -137,7 +137,7 @@ export default function AdminSidebar({ role, user, expanded, mobileOpen, onHover
         ) : (
           <div className="mx-auto mb-4 h-px w-6 bg-[#e4e7f0]" aria-hidden="true" />
         )}
-        <ul className="flex flex-col gap-1">{ADMIN_NAV.map(renderRow)}</ul>
+        <ul className="flex flex-col gap-1">{ADMIN_NAV.filter((item) => !item.adminOnly || role !== "EDITOR").map(renderRow)}</ul>
       </nav>
 
       {/* Footer: view site + user */}

@@ -31,3 +31,7 @@
 - **Reason**: Malaysia has higher appliance ownership and better payment infrastructure
 - **Technical Changes**: Created src/proxy.ts for JWT auth guard, fixed route collisions with subfolders
 - **Impact**: Cookie name changed to repairkl_token, all sessions invalidated
+
+## [2026-12-29] Manual invoices
+- Public access by random token, no login (owner's choice).
+- Business info is read from site_settings at render time, not snapshotted.

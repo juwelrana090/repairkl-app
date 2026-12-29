@@ -21,6 +21,12 @@ ADMIN role panel: full platform management
 - GET/POST /api/admin/promotions
 - POST /api/admin/promotions/[id]/toggle
 
+## Invoices (ADMIN/SUPER_ADMIN only)
+- Pages: /admin/invoices, /new, /[id], /[id]/edit
+- POST /api/admin/invoices; PUT/DELETE /api/admin/invoices/[id]
+- Guard: `requireInvoiceAdmin()` (src/lib/invoice/access.ts)
+- Public: /invoice/[token] (+ /pdf, /qr); logic in src/lib/invoice, UI in src/components/invoice
+
 ## Pattern
 - All pages SSR (async server components)
 - Interactive parts extracted to *Client.tsx

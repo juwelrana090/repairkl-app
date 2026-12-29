@@ -19,6 +19,7 @@ function RouteTracker() {
       firstRender.current = false;
       return;
     }
+    if (pathname.startsWith("/invoice/")) return; // secret share links
     const query = searchParams.toString();
     gtag("event", "page_view", {
       page_path: query ? `${pathname}?${query}` : pathname,
