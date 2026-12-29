@@ -1,4 +1,5 @@
 import AppIcon from "@/components/ui/AppIcon";
+import { defaultPathForRole } from "@/lib/auth/roles";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
@@ -26,10 +27,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
   const session = await getSession();
   if (!session) redirect("/login");
   if (session.role !== "CUSTOMER") {
-    const roleMap: Record<string, string> = {
-      ADMIN: "/admin/dashboard", WORKER: "/worker/dashboard", SUPPORT: "/support/dashboard",
-    };
-    redirect(roleMap[session.role] ?? "/login");
+    redirect(defaultPathForRole(session.role));
   }
 
   const user = await getUserBrief(session.userId);

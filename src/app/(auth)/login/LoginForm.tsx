@@ -2,14 +2,13 @@
 import AppIcon from "@/components/ui/AppIcon";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { showToast } from "@/components/ui";
 import { useAuthStore } from "@/modules/auth/store/authStore";
+import { defaultPathForRole } from "@/lib/auth/roles";
 
 export default function LoginForm() {
-  const router = useRouter();
   const setUser = useAuthStore((s) => s.setUser);
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
@@ -42,13 +41,9 @@ export default function LoginForm() {
       setUser(data.user);
       showToast("Welcome back!", "success");
 
-      const roleMap: Record<string, string> = {
-        ADMIN: "/admin/dashboard",
-        WORKER: "/worker/dashboard",
-        SUPPORT: "/support/dashboard",
-        CUSTOMER: "/home",
-      };
-      router.push(roleMap[data.user.role] ?? "/home");
+      // Full page load, not router.push: the client router can replay a redirect
+      // to /login that it cached before the session cookie existed.
+      window.location.assign(defaultPathForRole(data.user.role));
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : "Login failed", "error");
     } finally {
