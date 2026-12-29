@@ -191,3 +191,7 @@
 - **Current State**: App uses src/proxy.ts (contains JWT auth logic)
 - **How to Avoid**: Delete src/middleware.ts if src/proxy.ts exists
 - **Rule**: Only ONE file: src/proxy.ts (not both middleware.ts and proxy.ts)
+
+## [2026-12-29] Server deploy uses npm ci
+- The host (Plesk) installs with `npm ci` from `package-lock.json`; local work uses pnpm.
+- When dependencies change, update BOTH lockfiles (`npm install --package-lock-only` in a clean folder) or deploy fails.
